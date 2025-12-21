@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, Subject, BehaviorSubject, filter } from 'rxjs';
 
-import { ChatContent, Messages } from '../models/chat-history.model';
+import { ChatContent, Messages, ChatSession } from '../models/chat-history.model';
 import { webSocket, WebSocketSubject } from 'rxjs/webSocket';
 
 @Injectable({
@@ -34,7 +34,82 @@ export class ChatService {
   public streamedToken$: Observable<string> =
     this.streamedTokenSubject.asObservable();
 
-  constructor(private http: HttpClient) { }
+  public sessionsSubject = new BehaviorSubject<ChatSession[]>([]);
+  public sessions$ = this.sessionsSubject.asObservable();
+  private currentSessionId: string | null = null;
+  private readonly STORAGE_KEY = 'chat_sessions';
+
+  constructor(private http: HttpClient) {
+    this.loadSessionsFromStorage();
+  }
+
+  private loadSessionsFromStorage(): void {
+    const stored = localStorage.getItem(this.STORAGE_KEY);
+    if (stored) {
+      try {
+        const sessions: ChatSession[] = JSON.parse(stored);
+        this.sessionsSubject.next(sessions);
+      } catch (e) {
+        console.error('Failed to parse chat sessions', e);
+        this.sessionsSubject.next([]);
+      }
+    }
+  }
+
+  private saveSessionsToStorage(): void {
+    const sessions = this.sessionsSubject.getValue();
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(sessions));
+  }
+
+  public createNewSession(): void {
+    this.currentSessionId = null;
+    this.chatHistorySubject.next([]);
+    this.clearMessages();
+  }
+
+  public selectSession(sessionId: string): void {
+    const sessions = this.sessionsSubject.getValue();
+    const session = sessions.find((s) => s.id === sessionId);
+    if (session) {
+      this.currentSessionId = session.id;
+      this.chatHistorySubject.next(session.messages);
+    }
+  }
+
+  private updateCurrentSession(): void {
+    const currentMessages = this.chatHistorySubject.getValue();
+    if (currentMessages.length === 0) return;
+
+    let sessions = this.sessionsSubject.getValue();
+
+    if (!this.currentSessionId) {
+      // Create new session if valid messages exist
+      const firstMessage = currentMessages.find(m => m.type === 'Human');
+      if (!firstMessage) return; // Don't save empty/AI-only starts without user intent
+
+      const newSession: ChatSession = {
+        id: Date.now().toString(),
+        title: firstMessage.content.slice(0, 50) + (firstMessage.content.length > 50 ? '...' : ''),
+        createdAt: Date.now(),
+        messages: currentMessages
+      };
+      this.currentSessionId = newSession.id;
+      this.sessionsSubject.next([newSession, ...sessions]);
+    } else {
+      // Update existing
+      const index = sessions.findIndex(s => s.id === this.currentSessionId);
+      if (index !== -1) {
+        sessions[index] = {
+          ...sessions[index],
+          messages: currentMessages
+        };
+        // Move to top
+        sessions.sort((a, b) => b.createdAt - a.createdAt);
+        this.sessionsSubject.next([...sessions]);
+      }
+    }
+    this.saveSessionsToStorage();
+  }
 
   private processMessage(msg: string): void {
     if (msg.startsWith('<think>')) {
@@ -89,6 +164,7 @@ export class ChatService {
   public addMessage(chatMessage: ChatContent): void {
     const currentHistory = this.chatHistorySubject.getValue();
     this.chatHistorySubject.next([...currentHistory, chatMessage]);
+    this.updateCurrentSession();
   }
 
   public sendWebSocketMessage(message: string): void {
@@ -111,6 +187,7 @@ export class ChatService {
         // Remove the space checking logic since WebSocket messages should handle their own spacing
         lastMessage.content += newContent;
         this.chatHistorySubject.next([...currentHistory]);
+        this.updateCurrentSession();
       }
     }
   }
@@ -124,6 +201,7 @@ export class ChatService {
         // Remove the space checking logic here as well
         lastMessage.think += newContent;
         this.chatHistorySubject.next([...currentHistory]);
+        this.updateCurrentSession();
       }
     }
   }
@@ -135,6 +213,7 @@ export class ChatService {
 
   public clearChatHistory(): void {
     this.chatHistorySubject.next([]);
+    this.updateCurrentSession(); // May not be needed if just clearing view, but createNewSession should be used instead
   }
 
   public closeWebSocket(): void {

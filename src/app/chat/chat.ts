@@ -20,13 +20,12 @@ import 'prismjs/components/prism-bash';
 import 'prismjs/components/prism-markdown';
 
 import { ChatService } from './chat.service';
-import { ChatContent } from '../models/chat-history.model';
+import { ChatContent, ChatSession } from '../models/chat-history.model';
 
 @Component({
   selector: 'app-chat',
   imports: [CommonModule, FormsModule, MarkdownModule],
   templateUrl: './chat.html',
-  styleUrl: './chat.scss',
 })
 export class Chat implements OnInit, OnDestroy {
   private WEBSOCKET_API: string = 'http://localhost:8100/api/v1/chat';
@@ -35,9 +34,25 @@ export class Chat implements OnInit, OnDestroy {
   userMessage: string = '';
   chatHistory: ChatContent[] = [];
   visibleThinkMessages = new Set<number>();
+  isSidebarCollapsed = false;
+  sessions: ChatSession[] = [];
+
   @ViewChild('messageInput') messageInput!: ElementRef<HTMLTextAreaElement>;
   @ViewChild('messagesContainer')
   messagesContainer!: ElementRef<HTMLDivElement>;
+
+  toggleSidebar() {
+    this.isSidebarCollapsed = !this.isSidebarCollapsed;
+  }
+
+  startNewChat() {
+    this.chatService.createNewSession();
+  }
+
+  selectSession(id: string) {
+    this.chatService.selectSession(id);
+    // keep sidebar open
+  }
 
   private scrollToBottom(): void {
     setTimeout(() => {
@@ -87,7 +102,7 @@ export class Chat implements OnInit, OnDestroy {
     return this.visibleThinkMessages.has(index);
   }
 
-  constructor(private chatService: ChatService) {
+  constructor(public chatService: ChatService) {
     // Chat Service
   }
 
@@ -111,6 +126,9 @@ export class Chat implements OnInit, OnDestroy {
     this.chatService.chatHistory$.subscribe((history) => {
       this.chatHistory = history;
       this.scrollToBottom();
+    });
+    this.chatService.sessions$.subscribe((sessions) => {
+      this.sessions = sessions;
     });
   }
 

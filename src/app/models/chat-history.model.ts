@@ -7,3 +7,10 @@ export interface ChatContent {
 export interface Messages {
   chat_history: ChatContent[];
 }
+
+export interface ChatSession {
+  id: string;
+  title: string;
+  messages: ChatContent[];
+  createdAt: number;
+}
