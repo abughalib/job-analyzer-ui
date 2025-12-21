@@ -34,17 +34,15 @@ export class ChatService {
   public streamedToken$: Observable<string> =
     this.streamedTokenSubject.asObservable();
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   private processMessage(msg: string): void {
     if (msg.startsWith('<think>')) {
-      console.log('Think Message Started');
       this.startedThinkMessage = true;
       return;
     }
 
     if (msg.startsWith('</think>')) {
-      console.log('Think Message End');
       this.startedThinkMessage = false;
       return;
     }
@@ -79,7 +77,7 @@ export class ChatService {
         console.error('WebSocket Error: ', err);
       },
       complete: () => {
-        console.log('WebSocket connection closed.');
+        console.info('WebSocket connection closed.');
       },
     });
   }
@@ -96,7 +94,6 @@ export class ChatService {
   public sendWebSocketMessage(message: string): void {
     if (this.ws && !this.ws.closed) {
       this.ws.next({ type: 'Human', content: message });
-      console.log('Sent message via WebSocket: ', message);
 
       this.addMessage({ type: 'Human', content: message, think: '' });
       this.addMessage({ type: 'AI', content: '', think: '' });

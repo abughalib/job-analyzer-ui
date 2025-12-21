@@ -1,2 +1,22 @@
-/* You can add global styles to this file, and also import other style files */
-@use "tailwindcss";
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --color-neutral-900: #171717;
+    --color-neutral-800: #262626;
+}
+
+html,
+body {
+    height: 100%;
+}
+
+:root {
+    color-scheme: light;
+}
+
+:root.dark {
+    color-scheme: dark;
+}
