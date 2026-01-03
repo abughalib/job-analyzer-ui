@@ -1,0 +1,657 @@
+<div class="min-h-screen bg-gray-50 dark:bg-neutral-900 flex flex-col transition-colors duration-300">
+
+    <div class="flex flex-1 overflow-hidden h-full max-w-7xl mx-auto w-full p-4 gap-6">
+
+        <!-- Sidebar Navigation -->
+        <aside
+            class="w-64 flex-none bg-white dark:bg-neutral-800 rounded-2xl shadow-sm border border-gray-100 dark:border-neutral-700 overflow-hidden flex flex-col">
+            <div class="p-6 border-b border-gray-100 dark:border-neutral-700">
+                <h2 class="text-lg font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    Settings
+                </h2>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Manage application preferences</p>
+            </div>
+
+            <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+                <button type="button" (click)="setActiveTab('app')"
+                    [class]="activeTab === 'app' ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-neutral-700/50'"
+                    class="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                    General
+                </button>
+
+                <button type="button" (click)="setActiveTab('database')"
+                    [class]="activeTab === 'database' ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-neutral-700/50'"
+                    class="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+                    </svg>
+                    Database
+                </button>
+
+                <button type="button" (click)="setActiveTab('inference')"
+                    [class]="activeTab === 'inference' ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-neutral-700/50'"
+                    class="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                    </svg>
+                    Inference
+                </button>
+
+                <button type="button" (click)="setActiveTab('embed')"
+                    [class]="activeTab === 'embed' ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-neutral-700/50'"
+                    class="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    Embeddings
+                </button>
+            </nav>
+
+            <div class="p-4 border-t border-gray-100 dark:border-neutral-700">
+                <div class="flex items-center gap-3 px-2 py-2">
+                    <div
+                        class="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold text-xs">
+                        A
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white truncate">Administrator</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 truncate">Config Mode</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 flex flex-col h-full overflow-hidden relative">
+
+            <!-- Notifications -->
+            <div class="absolute top-0 right-0 left-0 z-50 px-4 pt-4 pointer-events-none flex flex-col items-end gap-2">
+                <div *ngIf="successMessage"
+                    class="pointer-events-auto bg-green-500 text-white px-6 py-3 rounded-xl shadow-lg flex items-center gap-3 animate-fade-in-down">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span class="font-medium">{{ successMessage }}</span>
+                </div>
+                <div *ngIf="errorMessage"
+                    class="pointer-events-auto bg-red-500 text-white px-6 py-3 rounded-xl shadow-lg flex items-center gap-3 animate-fade-in-down">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                    <span class="font-medium">{{ errorMessage }}</span>
+                </div>
+            </div>
+
+            <div *ngIf="loading" class="flex-1 flex flex-col items-center justify-center">
+                <div class="w-10 h-10 border-4 border-blue-200 border-t-blue-500 rounded-full animate-spin"></div>
+                <p class="mt-4 text-gray-500 dark:text-gray-400 font-medium tracking-wide">Loading configuration...</p>
+            </div>
+
+            <form *ngIf="!loading && configForm" [formGroup]="configForm" (ngSubmit)="saveConfig()"
+                class="h-full flex flex-col">
+
+                <!-- Scrollable Form Content -->
+                <div
+                    class="flex-1 overflow-y-auto pr-2 space-y-6 pb-24 scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-neutral-700">
+
+                    <!-- Header for current section -->
+                    <div class="mb-2">
+                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                            <ng-container [ngSwitch]="activeTab">
+                                <span *ngSwitchCase="'app'">General Settings</span>
+                                <span *ngSwitchCase="'database'">Database Integration</span>
+                                <span *ngSwitchCase="'inference'">Inference Models</span>
+                                <span *ngSwitchCase="'embed'">Embedding Models</span>
+                            </ng-container>
+                        </h1>
+                        <p class="text-gray-500 dark:text-gray-400 mt-1">Configure your application operational
+                            parameters.</p>
+                    </div>
+
+                    <!-- App Settings -->
+                    <div *ngIf="activeTab === 'app'" formGroupName="app_setting" class="space-y-6 animate-fade-in">
+                        <!-- App Identity Card -->
+                        <div
+                            class="bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-neutral-700">
+                            <h3
+                                class="text-base font-semibold text-gray-800 dark:text-gray-100 mb-4 flex items-center gap-2">
+                                <span class="w-1 h-6 bg-blue-500 rounded-full"></span>
+                                Identity
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="form-group">
+                                    <label class="form-label px-2">Application Name</label>
+                                    <input type="text" class="form-input outline-0" name="app_name"
+                                        formControlName="app_name" placeholder="E.g. Job Analyzer">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label px-2">Author</label>
+                                    <input type="text" class="form-input outline-0" name="app_author"
+                                        formControlName="app_author" placeholder="E.g. Admin">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Logging Card -->
+                        <div class="bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-neutral-700"
+                            formGroupName="logging">
+                            <h3
+                                class="text-base font-semibold text-gray-800 dark:text-gray-100 mb-4 flex items-center gap-2">
+                                <span class="w-1 h-6 bg-purple-500 rounded-full"></span>
+                                System Logging
+                            </h3>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="form-group">
+                                    <label class="form-label px-2">Log Level</label>
+                                    <div class="relative">
+                                        <select class="form-select" formControlName="level">
+                                            <option *ngFor="let level of LogLevel | keyvalue" [value]="level.value">{{
+                                                level.value }}</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label px-2">Log File Path</label>
+                                    <input type="text" class="form-input outline-0 font-mono text-sm"
+                                        formControlName="file_path">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label px-2">Max File Size (MB)</label>
+                                    <input type="number" class="form-input outline-0" formControlName="max_size_mb">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label px-2">Backup Count</label>
+                                    <input type="number" class="form-input outline-0" formControlName="backup_count">
+                                </div>
+                                <div class="col-span-1 md:col-span-2 form-group">
+                                    <label class="form-label px-2">Log Format</label>
+                                    <input type="text" class="form-input outline-0 font-mono text-xs"
+                                        formControlName="format">
+                                    <p class="text-xs text-gray-400 mt-1">Standard Python logging format string.</p>
+                                </div>
+                            </div>
+
+                            <div
+                                class="mt-6 flex flex-wrap gap-4 pt-4 border-t border-gray-100 dark:border-neutral-700">
+                                <label class="relative inline-flex items-center cursor-pointer group">
+                                    <input type="checkbox" class="sr-only peer" formControlName="console_logging">
+                                    <div
+                                        class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600">
+                                    </div>
+                                    <span
+                                        class="ml-3 text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">Console
+                                        Logging</span>
+                                </label>
+                                <label class="relative inline-flex items-center cursor-pointer group">
+                                    <input type="checkbox" class="sr-only peer" formControlName="file_logging">
+                                    <div
+                                        class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600">
+                                    </div>
+                                    <span
+                                        class="ml-3 text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">File
+                                        Logging</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Database Settings -->
+                    <div *ngIf="activeTab === 'database'" formGroupName="database_config"
+                        class="space-y-6 animate-fade-in">
+                        <div
+                            class="bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-neutral-700">
+                            <h3
+                                class="text-base font-semibold text-gray-800 dark:text-gray-100 mb-6 flex items-center gap-2">
+                                <span class="w-1 h-6 bg-green-500 rounded-full"></span>
+                                Primary Database
+                            </h3>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="form-group">
+                                    <label class="form-label px-2">Database Engine</label>
+                                    <select class="form-select" formControlName="database_engine">
+                                        <option *ngFor="let engine of DatabaseEngine | keyvalue" [value]="engine.value">
+                                            {{ engine.value }}</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label px-2">Hosting Type</label>
+                                    <select class="form-select" formControlName="hosted">
+                                        <option *ngFor="let hosted of Hosted | keyvalue" [value]="hosted.value">{{
+                                            hosted.value }}</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic DB Sections -->
+                        <!-- PostgreSQL -->
+                        <div *ngIf="configForm.get('database_config.database_engine')?.value === DatabaseEngine.POSTGRESQL"
+                            formGroupName="postgresql_config"
+                            class="bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-neutral-700 animate-slide-up">
+                            <div class="flex items-center gap-3 mb-6">
+                                <div class="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+                                    <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" viewBox="0 0 24 24"
+                                        fill="currentColor">
+                                        <path
+                                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="text-base font-bold text-gray-900 dark:text-white">PostgreSQL
+                                        Configuration</h3>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">Connection details for SQL
+                                        storage</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                <div class="form-group">
+                                    <label class="form-label">Hostname</label>
+                                    <input type="text" class="form-input outline-0" formControlName="hostname"
+                                        placeholder="localhost">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Database Name</label>
+                                    <input type="text" class="form-input outline-0" formControlName="database"
+                                        placeholder="search_db">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Port</label>
+                                    <input type="number" class="form-input outline-0" formControlName="port"
+                                        placeholder="5432">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chroma -->
+                        <div *ngIf="configForm.get('database_config.database_engine')?.value === DatabaseEngine.CHROMA_DB"
+                            formGroupName="chroma_config"
+                            class="bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-neutral-700 animate-slide-up">
+                            <h3 class="text-base font-semibold text-gray-800 dark:text-gray-100 mb-6">ChromaDB Settings
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div class="form-group">
+                                    <label class="form-label">Hostname</label>
+                                    <input type="text" class="form-input outline-0" formControlName="hostname">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Collection</label>
+                                    <input type="text" class="form-input outline-0" formControlName="collection_name">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Port</label>
+                                    <input type="number" class="form-input outline-0" formControlName="port">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Weaviate -->
+                        <div *ngIf="configForm.get('database_config.database_engine')?.value === DatabaseEngine.WEAVIATE"
+                            formGroupName="weaviate_config"
+                            class="bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-neutral-700 animate-slide-up">
+                            <h3 class="text-base font-semibold text-gray-800 dark:text-gray-100 mb-6">Weaviate Settings
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="form-group">
+                                    <label class="form-label">Cluster URL</label>
+                                    <input type="text" class="form-input outline-0" formControlName="url">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Database Name</label>
+                                    <input type="text" class="form-input outline-0" formControlName="database_name">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Class Name</label>
+                                    <input type="text" class="form-input outline-0" formControlName="class_name">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Vector Index</label>
+                                    <input type="text" class="form-input outline-0" formControlName="vector_index_name">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Inference Settings -->
+                    <div *ngIf="activeTab === 'inference'" formGroupName="inference" class="space-y-6 animate-fade-in">
+                        <div
+                            class="bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-neutral-700">
+                            <h3
+                                class="text-base font-semibold text-gray-800 dark:text-gray-100 mb-6 flex items-center gap-2">
+                                <span class="w-1 h-6 bg-pink-500 rounded-full"></span>
+                                Model Selection
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="form-group">
+                                    <label class="form-label">Inference Engine</label>
+                                    <select class="form-select" formControlName="inference_engine">
+                                        <option *ngFor="let engine of InferenceEngine | keyvalue"
+                                            [value]="engine.value">{{ engine.value }}</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Hosting Provider</label>
+                                    <select class="form-select" formControlName="hosted">
+                                        <option *ngFor="let hosted of ModelHosted | keyvalue" [value]="hosted.value">{{
+                                            hosted.value }}</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div formGroupName="inference_config">
+                            <!-- OpenAI -->
+                            <div *ngIf="configForm.get('inference.inference_engine')?.value === InferenceEngine.OPENAI"
+                                formGroupName="openai"
+                                class="bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-neutral-700 animate-slide-up">
+                                <div
+                                    class="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100 dark:border-neutral-700">
+                                    <div
+                                        class="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-600 dark:text-green-400 font-bold">
+                                        OA</div>
+                                    <div>
+                                        <h3 class="text-base font-bold text-gray-900 dark:text-white">OpenAI
+                                            Configuration</h3>
+                                        <p class="text-xs text-gray-500 dark:text-gray-400">Configure GPT models</p>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="form-group col-span-1 md:col-span-2">
+                                        <label class="form-label">API Base URL</label>
+                                        <input type="text" class="form-input outline-0" formControlName="api_base">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Model Name</label>
+                                        <input type="text" class="form-input outline-0" formControlName="model"
+                                            placeholder="gpt-4">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Temperature:
+                                            {{configForm.get('inference.inference_config.openai.temperature')?.value}}</label>
+                                        <input type="range" min="0" max="2" step="0.1"
+                                            class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-neutral-700"
+                                            formControlName="temperature">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Max Tokens</label>
+                                        <input type="number" class="form-input outline-0" formControlName="max_tokens">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Context Window</label>
+                                        <input type="number" class="form-input outline-0"
+                                            formControlName="context_window">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Azure OpenAI -->
+                            <div *ngIf="configForm.get('inference.inference_engine')?.value === InferenceEngine.AZURE_OPENAI"
+                                formGroupName="azure_openai"
+                                class="bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-neutral-700 animate-slide-up">
+                                <h3 class="text-base font-bold text-gray-900 dark:text-white mb-6">Azure OpenAI
+                                    Configuration</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="form-group">
+                                        <label class="form-label">API Base</label>
+                                        <input type="text" class="form-input outline-0" formControlName="api_base">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">API Version</label>
+                                        <input type="text" class="form-input outline-0" formControlName="api_version">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Deployment Name</label>
+                                        <input type="text" class="form-input outline-0"
+                                            formControlName="deployment_name">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Model</label>
+                                        <input type="text" class="form-input outline-0" formControlName="model">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Temperature:
+                                            {{configForm.get('inference.inference_config.azure_openai.temperature')?.value}}</label>
+                                        <input type="range" min="0" max="2" step="0.1"
+                                            class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-neutral-700"
+                                            formControlName="temperature">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Max Tokens</label>
+                                        <input type="number" class="form-input outline-0" formControlName="max_tokens">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Context Window</label>
+                                        <input type="number" class="form-input outline-0"
+                                            formControlName="context_window">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Gemini & Local (Similar structures) -->
+                            <div *ngIf="configForm.get('inference.inference_engine')?.value === InferenceEngine.GEMINI"
+                                formGroupName="gemini"
+                                class="bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-neutral-700 animate-slide-up">
+                                <h3 class="text-base font-bold text-gray-900 dark:text-white mb-6">Gemini Configuration
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="form-group col-span-2">
+                                        <label class="form-label">API Base</label>
+                                        <input type="text" class="form-input outline-0" formControlName="api_base">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Model</label>
+                                        <input type="text" class="form-input outline-0" formControlName="model">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Temperature</label>
+                                        <input type="number" step="0.1" class="form-input outline-0"
+                                            formControlName="temperature">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Max Tokens</label>
+                                        <input type="number" class="form-input outline-0" formControlName="max_tokens">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Context Window</label>
+                                        <input type="number" class="form-input outline-0"
+                                            formControlName="context_window">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div *ngIf="configForm.get('inference.inference_engine')?.value === InferenceEngine.LOCAL"
+                                formGroupName="local"
+                                class="bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-neutral-700 animate-slide-up">
+                                <h3 class="text-base font-bold text-gray-900 dark:text-white mb-6">Local Model
+                                    Configuration</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="form-group col-span-2">
+                                        <label class="form-label">API Base</label>
+                                        <input type="text" class="form-input outline-0" formControlName="api_base">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Model Path</label>
+                                        <input type="text" class="form-input outline-0" formControlName="model">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Tokenizer Path</label>
+                                        <input type="text" class="form-input outline-0" formControlName="tokenizer">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Model Temperature</label>
+                                        <input type="number" step="0.1" class="form-input outline-0"
+                                            formControlName="temperature">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Max Tokens</label>
+                                        <input type="number" class="form-input outline-0" formControlName="max_tokens">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Context Window</label>
+                                        <input type="number" class="form-input outline-0"
+                                            formControlName="context_window">
+                                    </div>
+                                    <div class="col-span-2 pt-4">
+                                        <label class="relative inline-flex items-center cursor-pointer group">
+                                            <input type="checkbox" class="sr-only peer" formControlName="use_gpu">
+                                            <div
+                                                class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600">
+                                            </div>
+                                            <span
+                                                class="ml-3 text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">Use
+                                                GPU Acceleration</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Embedding Settings -->
+                    <div *ngIf="activeTab === 'embed'" formGroupName="embed" class="space-y-6 animate-fade-in">
+                        <div
+                            class="bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-neutral-700">
+                            <h3
+                                class="text-base font-semibold text-gray-800 dark:text-gray-100 mb-6 flex items-center gap-2">
+                                <span class="w-1 h-6 bg-orange-500 rounded-full"></span>
+                                Embedding Parameters
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="form-group">
+                                    <label class="form-label">Engine</label>
+                                    <select class="form-select" formControlName="embedding_engine">
+                                        <option *ngFor="let engine of InferenceEngine | keyvalue"
+                                            [value]="engine.value">{{ engine.value }}</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Hosting</label>
+                                    <select class="form-select" formControlName="hosted">
+                                        <option *ngFor="let hosted of ModelHosted | keyvalue" [value]="hosted.value">{{
+                                            hosted.value }}</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div formGroupName="embedding_config">
+                            <!-- OpenAI Embedding -->
+                            <div *ngIf="configForm.get('embed.embedding_engine')?.value === InferenceEngine.OPENAI"
+                                formGroupName="openai_embedding_config"
+                                class="bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-neutral-700 animate-slide-up">
+                                <h3 class="text-base font-bold text-gray-900 dark:text-white mb-6">OpenAI Embeddings
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="form-group col-span-2">
+                                        <label class="form-label">API Base</label>
+                                        <input type="text" class="form-input outline-0" formControlName="api_base">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Model</label>
+                                        <input type="text" class="form-input outline-0" formControlName="model">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Dimensions</label>
+                                        <input type="number" class="form-input outline-0" formControlName="dimension"
+                                            placeholder="1536">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Other embeddings logic follows same pattern... -->
+                            <!-- Azure -->
+                            <div *ngIf="configForm.get('embed.embedding_engine')?.value === InferenceEngine.AZURE_OPENAI"
+                                formGroupName="azure_embedding_config"
+                                class="bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-neutral-700 animate-slide-up">
+                                <h3 class="text-base font-bold text-gray-900 dark:text-white mb-6">Azure Embeddings</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="form-group">
+                                        <label class="form-label">API Base</label>
+                                        <input type="text" class="form-input outline-0" formControlName="api_base">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">API Version</label>
+                                        <input type="text" class="form-input outline-0" formControlName="api_version">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Deployment Name</label>
+                                        <input type="text" class="form-input outline-0"
+                                            formControlName="deployment_name">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Dimensions</label>
+                                        <input type="number" class="form-input outline-0" formControlName="dimension">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Local -->
+                            <div *ngIf="configForm.get('embed.embedding_engine')?.value === InferenceEngine.LOCAL"
+                                formGroupName="local_embedding_config"
+                                class="bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-neutral-700 animate-slide-up">
+                                <h3 class="text-base font-bold text-gray-900 dark:text-white mb-6">Local Embeddings</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Model Path</label>
+                                        <input type="text" class="form-input outline-0" formControlName="model">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Tokenizer Path</label>
+                                        <input type="text" class="form-input outline-0" formControlName="tokenizer">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Dimensions</label>
+                                        <input type="number" class="form-input outline-0" formControlName="dimension">
+                                    </div>
+                                    <div class="col-span-2 pt-4">
+                                        <label class="relative inline-flex items-center cursor-pointer group">
+                                            <input type="checkbox" class="sr-only peer" formControlName="use_gpu">
+                                            <div
+                                                class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600">
+                                            </div>
+                                            <span
+                                                class="ml-3 text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">Use
+                                                GPU</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Sticky Footer for Actions -->
+                <div
+                    class="absolute bottom-0 left-0 right-0 p-4 bg-white/80 dark:bg-neutral-900/80 backdrop-blur-md border-t border-gray-100 dark:border-neutral-800 flex justify-end gap-3 z-10 transition-colors duration-300">
+                    <button type="button"
+                        class="px-6 py-2.5 rounded-xl font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors"
+                        (click)="loadConfig()">
+                        Reset Changes
+                    </button>
+                    <button type="submit" [disabled]="saving || configForm.invalid"
+                        class="px-6 py-2.5 rounded-xl font-medium text-white shadow-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transform active:scale-95 transition-all">
+                        {{ saving ? 'Saving...' : 'Save Configuration' }}
+                    </button>
+                </div>
+
+            </form>
+        </main>
+    </div>
+</div>

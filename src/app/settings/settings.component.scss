@@ -1,0 +1,173 @@
+/* Custom SCSS for Settings Page */
+
+// Form Label
+.form-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #374151; // text-gray-700
+    transition: color 0.2s;
+
+    :host-context(.dark) & {
+        color: #d1d5db; // text-gray-300
+    }
+}
+
+// Form Input
+.form-input {
+    // Base styles (Material 2D)
+    width: 100%;
+    padding: 0.625rem 1rem; // py-2.5 px-4
+    border-radius: 0.75rem; // rounded-xl
+    font-size: 0.875rem; // text-sm
+    border-width: 1px;
+    border-style: solid;
+    outline: none;
+    transition: all 0.2s;
+
+    // Light mode defaults
+    background-color: #f9fafb; // bg-gray-50
+    border-color: #e5e7eb; // border-gray-200
+    color: #111827; // text-gray-900
+
+    &::placeholder {
+        color: #9ca3af; // text-gray-400
+    }
+
+    // Dark mode overrides
+    :host-context(.dark) & {
+        background-color: rgba(38, 38, 38, 0.5); // bg-neutral-800/50
+        border-color: #404040; // border-neutral-700
+        color: #ffffff;
+
+        &::placeholder {
+            color: #737373; // text-neutral-500
+        }
+    }
+
+    &:focus {
+        border-color: #3b82f6; // border-blue-500
+        background-color: #ffffff;
+
+        :host-context(.dark) & {
+            border-color: #3b82f6;
+            background-color: #262626; // bg-neutral-800
+        }
+    }
+}
+
+// Form Select
+.form-select {
+    width: 100%;
+    padding: 0.625rem 1rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    border-width: 1px;
+    border-style: solid;
+    outline: none;
+    transition: all 0.2s;
+    appearance: none;
+    cursor: pointer;
+
+    // Light mode defaults
+    background-color: #f9fafb;
+    border-color: #e5e7eb;
+    color: #111827;
+
+    :host-context(.dark) & {
+        background-color: rgba(38, 38, 38, 0.5);
+        border-color: #404040;
+        color: #ffffff;
+    }
+
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 9L12 15L18 9' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1.25rem;
+
+    &:focus {
+        border-color: #3b82f6;
+        background-color: #ffffff;
+
+        :host-context(.dark) & {
+            border-color: #3b82f6;
+            background-color: #262626;
+        }
+    }
+}
+
+// Animations
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.3s ease-out forwards;
+}
+
+.animate-slide-up {
+    animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in-down {
+    animation: fadeInDown 0.3s ease-out forwards;
+}
+
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+// Scrollbar styling improvements
+.scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: #d1d5db; // bg-gray-300
+    border-radius: 9999px;
+
+    :host-context(.dark) & {
+        background-color: #525252; // bg-neutral-600
+    }
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background-color: #9ca3af; // bg-gray-400
+
+    :host-context(.dark) & {
+        background-color: #737373; // bg-neutral-500
+    }
+}
