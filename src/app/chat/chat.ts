@@ -26,6 +26,7 @@ import { ChatContent, ChatSession } from '../models/chat-history.model';
   selector: 'app-chat',
   imports: [CommonModule, FormsModule, MarkdownModule],
   templateUrl: './chat.html',
+  styleUrl: './chat.scss'
 })
 export class Chat implements OnInit, OnDestroy {
   private WEBSOCKET_API: string = 'http://localhost:8100/api/v1/chat';
@@ -37,7 +38,15 @@ export class Chat implements OnInit, OnDestroy {
   isSidebarCollapsed = false;
   sessions: ChatSession[] = [];
   isConnected: boolean = false;
+
+  // Scroll State
+  isUserAtBottom: boolean = true;
+
   errorMessage: string | null = null;
+
+  // File Upload State
+  resumeFilename: string | null = null;
+  isUploading: boolean = false;
 
   @ViewChild('messageInput') messageInput!: ElementRef<HTMLTextAreaElement>;
   @ViewChild('messagesContainer')
@@ -63,13 +72,54 @@ export class Chat implements OnInit, OnDestroy {
     }
   }
 
+  handleFileUpload(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      const file = input.files[0];
+      this.isUploading = true;
+      this.chatService.uploadResume(file).subscribe({
+        next: () => {
+          this.isUploading = false;
+          input.value = ''; // Reset input
+        },
+        error: (err) => {
+          this.isUploading = false;
+          this.errorMessage = 'Failed to upload resume';
+          setTimeout(() => this.errorMessage = null, 3000);
+          input.value = ''; // Reset input
+        }
+      });
+    }
+  }
+
+  removeAttachment(): void {
+    this.chatService.removeResume();
+  }
+
+  triggerFileInput(): void {
+    const fileInput = document.getElementById('fileInput') as HTMLInputElement;
+    if (fileInput) {
+      fileInput.click();
+    }
+  }
+
   private scrollToBottom(): void {
+    if (!this.isUserAtBottom) return;
+
     setTimeout(() => {
       if (this.messagesContainer) {
         const element = this.messagesContainer.nativeElement;
         element.scrollTop = element.scrollHeight;
       }
     });
+  }
+
+  onScroll(): void {
+    if (this.messagesContainer) {
+      const element = this.messagesContainer.nativeElement;
+      const atBottom = element.scrollHeight - element.scrollTop - element.clientHeight < 50;
+      this.isUserAtBottom = atBottom;
+    }
   }
 
   toggleThink(index: number) {
@@ -111,6 +161,10 @@ export class Chat implements OnInit, OnDestroy {
     return this.visibleThinkMessages.has(index);
   }
 
+  public retryConnection(): void {
+    this.chatService.connectWebSocket(this.WEBSOCKET_API);
+  }
+
   constructor(public chatService: ChatService) {
     // Chat Service
   }
@@ -124,6 +178,8 @@ export class Chat implements OnInit, OnDestroy {
         this.chatService.sendWebSocketMessage(this.userMessage);
         this.userMessage = '';
         this.resetTextarea();
+        this.isUserAtBottom = true; // Force scroll on new message
+        this.scrollToBottom();
       }
     } finally {
       this.isLoading = false;
@@ -150,6 +206,10 @@ export class Chat implements OnInit, OnDestroy {
     });
     this.chatService.sessions$.subscribe((sessions) => {
       this.sessions = sessions;
+    });
+
+    this.chatService.resumeFilename$.subscribe((filename) => {
+      this.resumeFilename = filename;
     });
   }
 

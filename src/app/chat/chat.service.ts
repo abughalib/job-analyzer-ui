@@ -13,7 +13,9 @@ import { webSocket, WebSocketSubject } from 'rxjs/webSocket';
   providedIn: 'root',
 })
 export class ChatService {
-  private API_URL = 'http://localhost:8100/api/v1/chat';
+  private API_URL = 'http://localhost:8100/api/v1'; // Base API URL
+  private CHAT_URL = `${this.API_URL}/chat`;
+  private UPLOAD_URL = `${this.API_URL}/upload/resume`;
 
   private chatHistorySubject = new BehaviorSubject<ChatContent[]>([]);
   public chatHistory$: Observable<ChatContent[]> =
@@ -47,7 +49,15 @@ export class ChatService {
   public connectionStatus$ = this.connectionStatusSubject.asObservable();
 
   private errorSubject = new Subject<string>();
+
   public error$ = this.errorSubject.asObservable();
+
+  // Resume State
+  private resumeIdSubject = new BehaviorSubject<string | null>(null);
+  public resumeId$ = this.resumeIdSubject.asObservable();
+
+  private resumeFilenameSubject = new BehaviorSubject<string | null>(null);
+  public resumeFilename$ = this.resumeFilenameSubject.asObservable();
 
   private responseTimeout: any;
   private readonly RESPONSE_TIMEOUT_MS = 10000; // 10 seconds timeout
@@ -144,6 +154,36 @@ export class ChatService {
         this.createNewSession();
       }
     }
+  }
+
+
+  public uploadResume(file: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return new Observable((observer) => {
+      this.http.post<any>(this.UPLOAD_URL, formData).subscribe({
+        next: (response) => {
+          if (response.status === 'success') {
+            this.resumeIdSubject.next(response.document_id);
+            this.resumeFilenameSubject.next(response.filename);
+            observer.next(response);
+            observer.complete();
+          } else {
+            observer.error('Upload failed');
+          }
+        },
+        error: (err) => {
+          console.error('Upload Error:', err);
+          observer.error(err);
+        },
+      });
+    });
+  }
+
+  public removeResume(): void {
+    this.resumeIdSubject.next(null);
+    this.resumeFilenameSubject.next(null);
   }
 
   private processMessage(msg: string): void {
@@ -244,7 +284,7 @@ export class ChatService {
   }
 
   public getInitialChatHistory(): Observable<Messages> {
-    return this.http.get<Messages>(`${this.API_URL}/history`);
+    return this.http.get<Messages>(`${this.CHAT_URL}/history`);
   }
 
   public addMessage(chatMessage: ChatContent): void {
@@ -255,7 +295,12 @@ export class ChatService {
 
   public sendWebSocketMessage(message: string): void {
     if (this.ws && !this.ws.closed && this.connectionStatusSubject.getValue()) {
-      this.ws.next({ type: 'Human', content: message });
+      const payload: any = {
+        message: message,
+        resume_id: this.resumeIdSubject.getValue(),
+      };
+
+      this.ws.next(payload);
 
       this.addMessage({ type: 'Human', content: message, think: '' });
       this.addMessage({ type: 'AI', content: '', think: '' });

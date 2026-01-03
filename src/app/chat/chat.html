@@ -73,6 +73,10 @@
           </path>
         </svg>
         <span class="font-medium">Connection lost. Reconnecting...</span>
+        <button (click)="retryConnection()"
+          class="ml-auto px-2 py-1 bg-white/20 hover:bg-white/30 rounded text-sm transition-colors font-medium">
+          Retry
+        </button>
       </div>
 
       <!-- Error Message -->
@@ -93,12 +97,11 @@
       </div>
     </div>
 
-    <!-- Messages & Input Area Wrapper to Constrain Width -->
-    <div class="flex-1 flex flex-col w-full max-w-4xl mx-auto p-4 h-full">
+    <!-- Messages & Input Area Wrapper -->
+    <div class="flex-1 flex flex-col w-full mx-auto p-4 h-full">
 
       <!-- Chat messages container -->
-      <div #messagesContainer
-        class="flex-1 overflow-y-auto mb-4 space-y-4 pr-2 scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-neutral-700">
+      <div #messagesContainer (scroll)="onScroll()" class="flex-1 overflow-y-auto mb-4 space-y-4 pr-2 no-scrollbar">
         <div class="flex flex-col space-y-2" *ngFor="let message of chatHistory; let i = index">
           <!-- Message content -->
           <div [class]="
@@ -150,7 +153,7 @@
           <div class="flex flex-col p-3">
             <div class="relative">
               <textarea #messageInput
-                class="w-full px-4 py-3 bg-transparent text-gray-900 dark:text-gray-100 resize-none overflow-hidden min-h-[44px] max-h-[200px] focus:outline-none placeholder-gray-400 dark:placeholder-gray-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                class="w-full px-4 py-3 bg-transparent text-gray-900 dark:text-gray-100 resize-none overflow-hidden min-h-[60px] max-h-[200px] focus:outline-none placeholder-gray-400 dark:placeholder-gray-500 disabled:opacity-50 disabled:cursor-not-allowed"
                 [(ngModel)]="userMessage"
                 [placeholder]="!isConnected ? 'Connecting to server...' : 'Ask anything related to Job\nPress Ctrl+Enter to send'"
                 [disabled]="!isConnected" (keydown)="handleKeyDown($event)" (input)="autoGrow(messageInput)"
@@ -161,29 +164,68 @@
               </div>
             </div>
 
-            <div class="flex justify-between items-center mt-2 pt-2 border-t border-gray-100 dark:border-neutral-800">
-              <div class="flex items-center gap-2">
-                <div class="text-xs text-gray-400 dark:text-gray-500 hidden sm:block">Press <kbd
-                    class="px-1 py-0.5 rounded bg-gray-100 dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 font-sans">Ctrl</kbd>
-                  + <kbd
-                    class="px-1 py-0.5 rounded bg-gray-100 dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 font-sans">Enter</kbd>
-                  to send</div>
-              </div>
-              <button
-                class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:ring-offset-neutral-900 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-sm"
-                type="button" (click)="addMessage()" [disabled]="isLoading || !userMessage.trim() || !isConnected">
-                <span class="font-medium">Send</span>
-                <svg *ngIf="!isLoading" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                </svg>
-                <svg *ngIf="isLoading" class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                  <path class="opacity-75" fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+            <div *ngIf="resumeFilename"
+              class="flex items-center gap-2 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 px-2 py-1 rounded text-xs animate-fadeIn mt-2 border border-blue-100 dark:border-blue-800 border-t border-gray-100 dark:border-neutral-800">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                </path>
+              </svg>
+              <span class="max-w-[150px] truncate font-medium" title="{{resumeFilename}}">{{ resumeFilename
+                }}</span>
+              <button (click)="removeAttachment()"
+                class="p-0.5 hover:bg-blue-100 dark:hover:bg-blue-900 rounded-full transition-colors">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
                   </path>
                 </svg>
               </button>
+            </div>
+
+            <!-- Chat Footer -->
+            <div class="flex justify-between items-center mt-2 pt-2">
+              <!-- Left: Attachment Button -->
+              <div class="flex items-center">
+                <!-- Hidden File Input -->
+                <input type="file" #fileInput id="fileInput" class="hidden" (change)="handleFileUpload($event)"
+                  accept=".pdf,.docx,.txt" />
+
+                <!-- Attachment Button -->
+                <button type="button" (click)="triggerFileInput()" [disabled]="isUploading || !!resumeFilename"
+                  class="p-2 text-gray-400 hover:text-blue-500 hover:bg-gray-100 dark:hover:bg-neutral-800 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  title="Attach Resume">
+                  <svg *ngIf="!isUploading" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13">
+                    </path>
+                  </svg>
+                  <svg *ngIf="isUploading" class="w-5 h-5 animate-spin text-blue-500" viewBox="0 0 24 24" fill="none">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                    </path>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Right: Indicator & Send -->
+              <div class="flex items-center gap-2">
+                <button
+                  class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:ring-offset-neutral-900 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-sm"
+                  type="button" (click)="addMessage()" [disabled]="isLoading || !userMessage.trim() || !isConnected">
+                  <span class="font-medium">Send</span>
+                  <svg *ngIf="!isLoading" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                  </svg>
+                  <svg *ngIf="isLoading" class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                    </path>
+                  </svg>
+                </button>
+              </div>
             </div>
           </div>
         </div>
