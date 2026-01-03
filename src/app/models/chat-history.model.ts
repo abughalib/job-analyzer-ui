@@ -1,5 +1,5 @@
 export interface ChatContent {
-  type: "AI" | "Human";
+  type: 'AI' | 'Human';
   content: string;
   think: string;
 }

@@ -2,7 +2,11 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, Subject, BehaviorSubject, filter } from 'rxjs';
 
-import { ChatContent, Messages, ChatSession } from '../models/chat-history.model';
+import {
+  ChatContent,
+  Messages,
+  ChatSession,
+} from '../models/chat-history.model';
 import { webSocket, WebSocketSubject } from 'rxjs/webSocket';
 
 @Injectable({
@@ -38,6 +42,18 @@ export class ChatService {
   public sessions$ = this.sessionsSubject.asObservable();
   private currentSessionId: string | null = null;
   private readonly STORAGE_KEY = 'chat_sessions';
+
+  private connectionStatusSubject = new BehaviorSubject<boolean>(false);
+  public connectionStatus$ = this.connectionStatusSubject.asObservable();
+
+  private errorSubject = new Subject<string>();
+  public error$ = this.errorSubject.asObservable();
+
+  private responseTimeout: any;
+  private readonly RESPONSE_TIMEOUT_MS = 10000; // 10 seconds timeout
+  private reconnectTimer: any;
+  private readonly RECONNECT_INTERVAL_MS = 20000; // 20 seconds
+  private isIntentionalClose: boolean = false;
 
   constructor(private http: HttpClient) {
     this.loadSessionsFromStorage();
@@ -84,34 +100,59 @@ export class ChatService {
 
     if (!this.currentSessionId) {
       // Create new session if valid messages exist
-      const firstMessage = currentMessages.find(m => m.type === 'Human');
+      const firstMessage = currentMessages.find((m) => m.type === 'Human');
       if (!firstMessage) return; // Don't save empty/AI-only starts without user intent
 
       const newSession: ChatSession = {
         id: Date.now().toString(),
-        title: firstMessage.content.slice(0, 50) + (firstMessage.content.length > 50 ? '...' : ''),
+        title:
+          firstMessage.content.slice(0, 50) +
+          (firstMessage.content.length > 50 ? '...' : ''),
         createdAt: Date.now(),
-        messages: currentMessages
+        messages: currentMessages,
       };
       this.currentSessionId = newSession.id;
       this.sessionsSubject.next([newSession, ...sessions]);
     } else {
       // Update existing
-      const index = sessions.findIndex(s => s.id === this.currentSessionId);
+      const index = sessions.findIndex((s) => s.id === this.currentSessionId);
       if (index !== -1) {
         sessions[index] = {
           ...sessions[index],
-          messages: currentMessages
+          messages: currentMessages,
         };
         // Move to top
-        sessions.sort((a, b) => b.createdAt - a.createdAt);
         this.sessionsSubject.next([...sessions]);
       }
     }
     this.saveSessionsToStorage();
   }
 
+  public deleteSession(sessionId: string): void {
+    const sessions = this.sessionsSubject.getValue();
+    const updatedSessions = sessions.filter((s) => s.id !== sessionId);
+    this.sessionsSubject.next(updatedSessions);
+    this.saveSessionsToStorage();
+
+    // If deleting current session, clear view or switch
+    if (this.currentSessionId === sessionId) {
+      if (updatedSessions.length > 0) {
+        // Select the first one
+        this.selectSession(updatedSessions[0].id);
+      } else {
+        // No sessions left, start new
+        this.createNewSession();
+      }
+    }
+  }
+
   private processMessage(msg: string): void {
+    // Clear timeout on first response
+    if (this.responseTimeout) {
+      clearTimeout(this.responseTimeout);
+      this.responseTimeout = null;
+    }
+
     if (msg.startsWith('<think>')) {
       this.startedThinkMessage = true;
       return;
@@ -134,6 +175,14 @@ export class ChatService {
   }
 
   public connectWebSocket(wsUrl: string): void {
+    this.isIntentionalClose = false;
+
+    // Clear any pending reconnect
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+
     if (this.ws && !this.ws.closed) {
       console.warn('WebSocket already connected.');
       return;
@@ -142,6 +191,23 @@ export class ChatService {
     this.ws = webSocket({
       url: wsUrl,
       deserializer: (e) => e.data,
+      openObserver: {
+        next: () => {
+          console.log('WebSocket connected');
+          this.connectionStatusSubject.next(true);
+          // Clear reconnect timer if we successfully connect
+          if (this.reconnectTimer) {
+            clearTimeout(this.reconnectTimer);
+            this.reconnectTimer = null;
+          }
+        },
+      },
+      closeObserver: {
+        next: () => {
+          console.log('WebSocket disconnected');
+          this.connectionStatusSubject.next(false);
+        },
+      },
     });
 
     this.ws.subscribe({
@@ -150,11 +216,31 @@ export class ChatService {
       },
       error: (err) => {
         console.error('WebSocket Error: ', err);
+        this.connectionStatusSubject.next(false);
+        this.errorSubject.next(
+          'WebSocket connection error. Retrying in 20s...',
+        );
+        this.scheduleReconnect(wsUrl);
       },
       complete: () => {
         console.info('WebSocket connection closed.');
+        this.connectionStatusSubject.next(false);
+        if (!this.isIntentionalClose) {
+          this.scheduleReconnect(wsUrl);
+        }
       },
     });
+  }
+
+  private scheduleReconnect(wsUrl: string): void {
+    if (this.reconnectTimer || this.isIntentionalClose) return;
+
+    console.log(`Scheduling reconnect in ${this.RECONNECT_INTERVAL_MS}ms`);
+    this.reconnectTimer = setTimeout(() => {
+      this.reconnectTimer = null;
+      console.log('Attempting to reconnect...');
+      this.connectWebSocket(wsUrl);
+    }, this.RECONNECT_INTERVAL_MS);
   }
 
   public getInitialChatHistory(): Observable<Messages> {
@@ -168,13 +254,27 @@ export class ChatService {
   }
 
   public sendWebSocketMessage(message: string): void {
-    if (this.ws && !this.ws.closed) {
+    if (this.ws && !this.ws.closed && this.connectionStatusSubject.getValue()) {
       this.ws.next({ type: 'Human', content: message });
 
       this.addMessage({ type: 'Human', content: message, think: '' });
       this.addMessage({ type: 'AI', content: '', think: '' });
+
+      // Start timeout
+      if (this.responseTimeout) {
+        clearTimeout(this.responseTimeout);
+      }
+      this.responseTimeout = setTimeout(() => {
+        this.errorSubject.next(
+          'Response timed out. The server took too long to respond.',
+        );
+        this.responseTimeout = null;
+      }, this.RESPONSE_TIMEOUT_MS);
     } else {
       console.error('WebSocket not connected. Cannot send message.');
+      this.errorSubject.next(
+        'Cannot send message: WebSocket is not connected.',
+      );
     }
   }
 
@@ -217,6 +317,11 @@ export class ChatService {
   }
 
   public closeWebSocket(): void {
+    this.isIntentionalClose = true;
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
     if (this.ws) {
       this.ws.complete();
     }

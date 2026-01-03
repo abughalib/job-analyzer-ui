@@ -36,6 +36,8 @@ export class Chat implements OnInit, OnDestroy {
   visibleThinkMessages = new Set<number>();
   isSidebarCollapsed = false;
   sessions: ChatSession[] = [];
+  isConnected: boolean = false;
+  errorMessage: string | null = null;
 
   @ViewChild('messageInput') messageInput!: ElementRef<HTMLTextAreaElement>;
   @ViewChild('messagesContainer')
@@ -52,6 +54,13 @@ export class Chat implements OnInit, OnDestroy {
   selectSession(id: string) {
     this.chatService.selectSession(id);
     // keep sidebar open
+  }
+
+  deleteSession(event: Event, id: string) {
+    event.stopPropagation();
+    if (confirm('Are you sure you want to delete this chat?')) {
+      this.chatService.deleteSession(id);
+    }
   }
 
   private scrollToBottom(): void {
@@ -123,6 +132,18 @@ export class Chat implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.chatService.connectWebSocket(this.WEBSOCKET_API);
+
+    this.chatService.connectionStatus$.subscribe((status) => {
+      this.isConnected = status;
+    });
+
+    this.chatService.error$.subscribe((err) => {
+      this.errorMessage = err;
+      setTimeout(() => {
+        this.errorMessage = null;
+      }, 5000);
+    });
+
     this.chatService.chatHistory$.subscribe((history) => {
       this.chatHistory = history;
       this.scrollToBottom();
