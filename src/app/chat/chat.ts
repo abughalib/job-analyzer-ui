@@ -22,9 +22,11 @@ import 'prismjs/components/prism-markdown';
 import { ChatService } from './chat.service';
 import { ChatContent, ChatSession } from '../models/chat-history.model';
 
+import { ChatSidebarComponent } from './chat-sidebar/chat-sidebar.component';
+
 @Component({
   selector: 'app-chat',
-  imports: [CommonModule, FormsModule, MarkdownModule],
+  imports: [CommonModule, FormsModule, MarkdownModule, ChatSidebarComponent],
   templateUrl: './chat.html',
   styleUrl: './chat.scss'
 })
@@ -162,7 +164,7 @@ export class Chat implements OnInit, OnDestroy {
   }
 
   public retryConnection(): void {
-    this.chatService.connectWebSocket(this.WEBSOCKET_API);
+    this.chatService.connectWebSocket(this.WEBSOCKET_API, true);
   }
 
   constructor(public chatService: ChatService) {

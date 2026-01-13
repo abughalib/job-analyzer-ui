@@ -214,7 +214,7 @@ export class ChatService {
     }
   }
 
-  public connectWebSocket(wsUrl: string): void {
+  public connectWebSocket(wsUrl: string, force: boolean = false): void {
     this.isIntentionalClose = false;
 
     // Clear any pending reconnect
@@ -223,9 +223,13 @@ export class ChatService {
       this.reconnectTimer = null;
     }
 
-    if (this.ws && !this.ws.closed) {
+    if (!force && this.ws && !this.ws.closed) {
       console.warn('WebSocket already connected.');
       return;
+    }
+
+    if (force && this.ws) {
+      this.ws.complete();
     }
 
     this.ws = webSocket({
